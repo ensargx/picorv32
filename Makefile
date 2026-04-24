@@ -51,6 +51,10 @@ test_axi: testbench.vvp firmware/firmware.hex
 test_synth: testbench_synth.vvp firmware/firmware.hex
 	$(VVP) -N $<
 
+sstack: testbench.vvp
+	$(MAKE) -C sstack
+	$(VVP) -N $< +firmware=sstack/hello.hex
+
 test_verilator: testbench_verilator firmware/firmware.hex
 	./testbench_verilator
 
@@ -181,4 +185,4 @@ clean:
 		testbench_rvf.vvp testbench_wb.vvp testbench.vcd testbench.trace \
 		testbench_verilator testbench_verilator_dir
 
-.PHONY: test test_vcd test_sp test_axi test_wb test_wb_vcd test_ez test_ez_vcd test_synth download-tools build-tools toc clean
+.PHONY: test test_vcd test_sp test_axi test_wb test_wb_vcd test_ez test_ez_vcd test_synth download-tools build-tools toc clean sstack
