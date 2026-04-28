@@ -1,8 +1,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 
-extern void print_chr(char ch);
-extern void print_str(const char *p);
+#define OUTPORT 0x10000000
 
 int printf(const char *format, ...)
 {
@@ -15,16 +14,18 @@ int printf(const char *format, ...)
 			p++;
 			if (*p == 's') {
 				char *s = va_arg(ap, char*);
-				print_str(s);
+				while (*s != 0) {
+					*((volatile uint32_t*)OUTPORT) = *(s++);
+				}
 			} else if (*p == 'c') {
 				char c = (char)va_arg(ap, int);
-				print_chr(c);
+				*((volatile uint32_t*)OUTPORT) = c;
 			} else if (*p == '%') {
-				print_chr('%');
+				*((volatile uint32_t*)OUTPORT) = '%';
 			}
 			// Add more formats here if needed
 		} else {
-			print_chr(*p);
+			*((volatile uint32_t*)OUTPORT) = *p;
 		}
 		p++;
 	}

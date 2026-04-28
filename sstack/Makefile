@@ -7,8 +7,8 @@ LDFLAGS = -Wl,-Bstatic,-T,sections.lds,--strip-debug
 
 all: hello.hex
 
-hello.elf: start.S hello.c libc/print.c libc/printf.c libc/string.c sections.lds
-	$(CC) $(CFLAGS) $(LDFLAGS) -o hello.elf start.S hello.c libc/print.c libc/printf.c libc/string.c
+hello.elf: start.S hello.c libc/printf.c libc/string.c sections.lds
+	$(CC) $(CFLAGS) $(LDFLAGS) -o hello.elf start.S hello.c libc/printf.c libc/string.c
 
 hello.bin: hello.elf
 	$(OBJCOPY) -O binary hello.elf hello.bin

@@ -1,5 +1,24 @@
 [![.github/workflows/ci.yml](https://github.com/YosysHQ/picorv32/actions/workflows/ci.yml/badge.svg)](https://github.com/YosysHQ/picorv32/actions/workflows/ci.yml)
 
+## SStack
+
+```
+ensargok@Sensei:~/dev/picorv32$ make sstack
+iverilog -o testbench.vvp -DCOMPRESSED_ISA testbench.v picorv32.v
+chmod -x testbench.vvp
+make -C sstack
+make[1]: Entering directory '/home/ensargok/dev/picorv32/sstack'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/ensargok/dev/picorv32/sstack'
+vvp -N testbench.vvp +firmware=sstack/hello.hex
+Hello from picorv32!
+ROP: expected: 00000008 got: 0000001c
+PoC
+TRAP after 1850 clock cycles
+ALL TESTS PASSED.
+testbench.v:266: $finish called at 19600000 (1ps)
+```
+
 PicoRV32 - A Size-Optimized RISC-V CPU
 ======================================
 

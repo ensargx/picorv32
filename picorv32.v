@@ -1166,6 +1166,35 @@ module picorv32 #(
 		end
 	end
 
+	// Shadow stack
+	reg [31:0] sstack [0:64];
+	reg [5:0]  sptr;
+
+	always @(posedge clk) begin
+		if (!resetn) begin
+			sptr <= 5'b00000;
+		end else if (!trap) begin
+			// CALL
+			if ((cpu_state == cpu_state_fetch) && decoder_trigger) begin
+				if ((instr_jal || instr_jalr) && (decoded_rd == 5'd1 || decoded_rd == 5'd5)) begin
+					// $display("CALL at %08x ret %08x", reg_next_pc, reg_next_pc + (compressed_instr ? 2 : 4));
+					sstack[sptr] <= reg_next_pc + (compressed_instr ? 2 : 4);
+					sptr <= sptr + 1;
+				end
+			end
+			// RET
+			if (cpu_state == cpu_state_exec && instr_jalr) begin
+				if ((decoded_rd == 5'd0) && (decoded_rs1 == 5'd1 || decoded_rs1 == 5'd5)) begin
+					// $display("RETN  %08x", alu_out);
+					if (sstack[sptr - 1] != (alu_out & ~32'h1)) begin
+						$display("ROP: expected: %08x got: %08x", sstack[sptr - 1], alu_out);
+					end else begin
+						sptr <= sptr - 1;
+					end
+				end
+			end
+		end
+	end
 
 	// Main State Machine
 
